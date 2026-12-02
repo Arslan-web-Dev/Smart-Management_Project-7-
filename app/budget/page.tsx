@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { BudgetProject, TeamMember, BudgetTask, BudgetExpense, currency, summarizeBudget, demoProjects, makeId } from "@/lib/budget";
+import { BudgetProject, TeamMember, BudgetTask, currency, summarizeBudget, demoProjects, makeId } from "@/lib/budget";
 type Tab = "Overview" | "Projects" | "Team" | "Tasks" | "Expenses" | "Reports";
 const emptyProject = (): BudgetProject => ({id:makeId(),name:"",client:"",status:"Planning",budget:0,startDate:new Date().toISOString().slice(0,10),endDate:"",members:[],tasks:[],expenses:[]});
 export default function BudgetMakerPage() {
@@ -16,7 +16,7 @@ export default function BudgetMakerPage() {
  const [expense,setExpense]=useState({title:"",category:"Operations",amount:"",date:new Date().toISOString().slice(0,10),recurring:false});
  const [member,setMember]=useState({name:"",role:"Developer",monthlyRate:"",allocationPercent:"100"});
  const [task,setTask]=useState({title:"",assigneeId:"",estimatedHours:"",hourlyRate:"",dueDate:""});
- useEffect(()=>{try{const saved=localStorage.getItem("smb-budget-projects-v1");setProjects(saved?JSON.parse(saved):demoProjects)}catch{setProjects(demoProjects)}setReady(true)},[]);
+ // Browser storage is hydrated after mount; this state sync is intentional for the demo-mode adapter.\n // eslint-disable-next-line react-hooks/set-state-in-effect\n useEffect(()=>{try{const saved=localStorage.getItem("smb-budget-projects-v1");setProjects(saved?JSON.parse(saved):demoProjects)}catch{setProjects(demoProjects)}setReady(true)},[]);
  useEffect(()=>{if(ready)localStorage.setItem("smb-budget-projects-v1",JSON.stringify(projects))},[projects,ready]);
  const active=projects.find(p=>p.id===activeId)??projects[0];
  const summary=useMemo(()=>active?summarizeBudget(active):null,[active]);
