@@ -1,24 +1,9 @@
 # BizPlan AI — Smart Business Feasibility & Budget Planner
 
-A standalone Smart Management Project for estimating business costs, profitability, ROI, payback period, and a transparent preliminary feasibility score.
+A standalone Smart Management Project for small-business budgeting, financial projections, provisional feasibility scoring and AI-assisted recommendations.
 
-## Features
-- Business assessment form with startup investment and monthly operating costs
-- Revenue, profit, margin, annual ROI, and payback calculations
-- Transparent weighted feasibility score and risk/demand/competition assumptions
-- Practical recommendations with deterministic fallback and optional Gemini integration
-- Browser assessment history using local storage
-- Print-friendly report export
-- Optional Supabase persistence schema and API endpoints
-
-## Tech stack
-- Next.js App Router, React, TypeScript
-- Tailwind CSS
-- Next.js Route Handlers
-- Optional Supabase REST integration
-- Optional Google Gemini API
-
-## Getting started
+## Run locally
+Requires Node.js 22+ and npm.
 
 ```bash
 npm install
@@ -28,16 +13,20 @@ npm run dev
 
 Open http://localhost:3000.
 
-Configure `GEMINI_API_KEY` to enable AI-generated recommendations. Without it, the application uses its built-in deterministic recommendation logic. Configure Supabase variables to enable persistence; otherwise assessments remain in browser local storage.
+## Main features
+- Business profile and financial input form
+- Startup investment and monthly operating cost breakdown
+- Monthly and annual profit, profit margin, annual ROI and payback estimate
+- Explainable weighted feasibility score with factor breakdown
+- Assessment history in browser local storage
+- Rule-based recommendations with optional Gemini AI recommendations
+- Optional Supabase persistence API and SQL schema
+- Responsive dashboard and print-ready report
+
+## Environment
+Set `GEMINI_API_KEY` to enable Gemini. Without it, deterministic recommendations are returned. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to enable optional database persistence. Never expose the service-role key to client-side code.
 
 ## Important limitations
-This is a decision-support prototype, not a guarantee of business success or a regulated financial forecast. Demand, competition, and risk inputs are user assumptions. The feasibility score is provisional and is not a probability. No live market, rent, or competitor data feed and no trained predictive ML model are included.
+This is an educational decision-support prototype. Demand, competition and risk values are user-entered assumptions. The feasibility score is a provisional weighted indicator, not a probability of success or validated ML prediction. No live market/rent feeds, verified competitor database, or trained predictive model are included. Add authentication, user ownership and Row Level Security before multi-user production use.
 
-Before multi-user production deployment, implement user authentication, ownership checks, and Supabase Row Level Security policies.
-
-## Project documentation
-- `docs/PROJECT_ARCHITECTURE.md`
-- `docs/USER_GUIDE.md`
-- `docs/TESTING_REPORT.md`
-- `docs/REUSE_AUDIT.md`
-- `supabase/schema.sql`
+See `docs/` for architecture, user guidance, testing and scope notes.
