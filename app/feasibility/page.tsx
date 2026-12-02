@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useState} from "react";
 import {calculateAssessment,type AssessmentResult,type BusinessInput} from "@/lib/calculations";
 const initial:BusinessInput={businessName:"",category:"Grocery / General Store",city:"",investment:500000,shopDeposit:80000,renovation:40000,equipment:60000,initialStock:120000,registration:10000,rent:25000,salaries:35000,utilities:8000,inventory:90000,marketing:5000,otherExpenses:5000,monthlyRevenue:220000,demand:70,competition:45,risk:35};
 const money=(v:number)=>new Intl.NumberFormat("en-PK",{maximumFractionDigits:0}).format(Math.round(v));
