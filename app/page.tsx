@@ -1,7 +1,7 @@
 import Link from "next/link";
 export default function Home() {
  return <main className="shell" style={{maxWidth:1180}}>
-  <header className="topbar"><div className="brand"><div className="mark">SM</div><div><h1>SmartManage</h1><p>INTEGRATED SMB MANAGEMENT PLATFORM</p></div></div><span className="pill">SPM PROJECT</span></header>
+  <header className="topbar"><Link href="/" className="brand"><div className="mark">SM</div><div><h1>SmartManage</h1><p>INTEGRATED SMB MANAGEMENT PLATFORM</p></div></div><span className="pill">SPM PROJECT</span></header>
   <section className="hero"><div className="eyebrow">One workspace · Two powerful modules</div><h2>Make better business decisions. Manage every project budget.</h2><p>Evaluate a business opportunity with the Feasibility Advisor, then plan and control the people, tasks and costs needed to execute it with Budget Maker.</p></section>
   <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(290px,1fr))",gap:18}}>
    <article className="card"><div style={{fontSize:28}}>◈</div><h3>Feasibility Advisor</h3><p className="hint">Assess business ideas, startup capital, operating costs, profitability and provisional feasibility. The existing assessment workflow is preserved while the full advisor integration is prepared.</p><Link className="btn primary" href="/feasibility">Open Feasibility Advisor →</Link></article>
