@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { BudgetProject, BudgetMember, TeamMember, BudgetTask, BudgetExpense, currency, summarizeBudget, demoProjects, makeId } from "@/lib/budget";
+import { BudgetProject, TeamMember, BudgetTask, BudgetExpense, currency, summarizeBudget, demoProjects, makeId } from "@/lib/budget";
 type Tab = "Overview" | "Projects" | "Team" | "Tasks" | "Expenses" | "Reports";
 const emptyProject = (): BudgetProject => ({id:makeId(),name:"",client:"",status:"Planning",budget:0,startDate:new Date().toISOString().slice(0,10),endDate:"",members:[],tasks:[],expenses:[]});
 export default function BudgetMakerPage() {
