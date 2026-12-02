@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import Link from "next/link";
 import {calculateAssessment,type AssessmentResult,type BusinessInput} from "@/lib/calculations";
 const initial:BusinessInput={businessName:"",category:"Grocery / General Store",city:"",investment:500000,shopDeposit:80000,renovation:40000,equipment:60000,initialStock:120000,registration:10000,rent:25000,salaries:35000,utilities:8000,inventory:90000,marketing:5000,otherExpenses:5000,monthlyRevenue:220000,demand:70,competition:45,risk:35};
 const money=(v:number)=>new Intl.NumberFormat("en-PK",{maximumFractionDigits:0}).format(Math.round(v));
@@ -19,7 +20,7 @@ export default function Home(){
  async function getAi(){if(!result)return;setAiBusy(true);try{const response=await fetch("/api/ai-recommendations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...result.input,monthlyProfit:result.monthlyProfit})});const data=await response.json();setAi(Array.isArray(data.recommendations)?data.recommendations:result.recommendations);}catch{setAi(result.recommendations)}finally{setAiBusy(false)}}
  function clearHistory(){setHistory([]);localStorage.removeItem("bizplan-history");}
  return <main className="shell">
-  <header className="topbar"><div className="brand"><div className="mark">BP</div><div><h1>BizPlan AI</h1><p>SMART BUSINESS FEASIBILITY & BUDGET PLANNER</p></div></div><button className="btn secondary no-print" onClick={()=>window.print()}>Print report</button></header>
+  <header className="topbar"><Link href="/" className="brand"><div className="mark">SM</div><div><h1>SmartManage</h1><p>FEASIBILITY ADVISOR</p></div></Link><nav className="app-nav"><Link href="/">Overview</Link><Link className="active" href="/feasibility">Feasibility</Link><Link href="/budget">Budget maker</Link></nav><button className="btn secondary no-print" onClick={()=>window.print()}>Print report</button></header>
   <section className="hero"><div className="eyebrow">Smart Management Project</div><h2>Plan smarter. Invest with clarity.</h2><p>Estimate startup costs, monthly profitability and a transparent feasibility score before committing your business capital. All figures are planning estimates based on your inputs.</p></section>
   <div className="grid">
    <form className="card" onSubmit={analyze}><h3>Business assessment</h3><p className="hint">Enter your business details and realistic budget assumptions.</p>

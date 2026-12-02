@@ -11,12 +11,12 @@ export default function Home() {
             <p>INTEGRATED SMB MANAGEMENT PLATFORM</p>
           </div>
         </Link>
-        <span className="pill">SPM PROJECT</span>
+        <nav className="app-nav"><Link className="active" href="/">Overview</Link><Link href="/feasibility">Feasibility</Link><Link href="/budget">Budget maker</Link></nav>
       </header>
 
       <section className="hero">
         <div className="eyebrow">One workspace · Two powerful modules</div>
-        <h2>Make better business decisions. Manage every project budget.</h2>
+        <h2>Turn business decisions into confident next moves.</h2>
         <p>
           Evaluate a business opportunity with the Feasibility Advisor, then
           plan and control the people, tasks and costs needed to execute it
