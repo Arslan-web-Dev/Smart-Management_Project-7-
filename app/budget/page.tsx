@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BudgetProject, TeamMember, BudgetTask, currency, summarizeBudget, demoProjects, makeId } from "@/lib/budget";
+import { BudgetProject, BudgetTask, currency, summarizeBudget, demoProjects, makeId } from "@/lib/budget";
 type Tab = "Overview" | "Projects" | "Team" | "Tasks" | "Expenses" | "Reports";
 const emptyProject = (): BudgetProject => ({id:makeId(),name:"",client:"",status:"Planning",budget:0,startDate:new Date().toISOString().slice(0,10),endDate:"",members:[],tasks:[],expenses:[]});
 export default function BudgetMakerPage() {
@@ -16,7 +17,9 @@ export default function BudgetMakerPage() {
  const [expense,setExpense]=useState({title:"",category:"Operations",amount:"",date:new Date().toISOString().slice(0,10),recurring:false});
  const [member,setMember]=useState({name:"",role:"Developer",monthlyRate:"",allocationPercent:"100"});
  const [task,setTask]=useState({title:"",assigneeId:"",estimatedHours:"",hourlyRate:"",dueDate:""});
- // Browser storage is hydrated after mount; this state sync is intentional for the demo-mode adapter.\n // eslint-disable-next-line react-hooks/set-state-in-effect\n useEffect(()=>{try{const saved=localStorage.getItem("smb-budget-projects-v1");setProjects(saved?JSON.parse(saved):demoProjects)}catch{setProjects(demoProjects)}setReady(true)},[]);
+ // Browser storage is hydrated after mount; this state sync is intentional for the demo-mode adapter.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
+ useEffect(()=>{try{const saved=localStorage.getItem("smb-budget-projects-v1");setProjects(saved?JSON.parse(saved):demoProjects)}catch{setProjects(demoProjects)}setReady(true)},[]);
  useEffect(()=>{if(ready)localStorage.setItem("smb-budget-projects-v1",JSON.stringify(projects))},[projects,ready]);
  const active=projects.find(p=>p.id===activeId)??projects[0];
  const summary=useMemo(()=>active?summarizeBudget(active):null,[active]);
@@ -29,7 +32,7 @@ export default function BudgetMakerPage() {
  function exportCsv(){if(!active)return;const rows=[["Type","Name","Category / Role","Amount PKR","Date"],...active.expenses.map(e=>["Expense",e.title,e.category,String(e.amount),e.date]),...active.members.map(m=>["Team",m.name,m.role,String(m.monthlyRate*m.allocationPercent/100),"Monthly"] )];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="budget-report.csv";a.click();URL.revokeObjectURL(url)}
  if(!ready)return <main className="bm-shell"><p>Loading your workspace…</p></main>;
  return <main className="bm-shell">
-  <aside className="bm-sidebar"><a className="bm-brand" href="/"> <span className="bm-logo">SM</span><span><b>SmartManage</b><small>SMB WORKSPACE</small></span></a><div className="bm-label">WORKSPACE</div>{(["Overview","Projects","Team","Tasks","Expenses","Reports"] as Tab[]).map((x,i)=><button key={x} className={tab===x?"bm-nav active":"bm-nav"} onClick={()=>setTab(x)}><span>{["▦","▣","♙","☷","↗","▤"][i]}</span>{x}</button>)}<div className="bm-sidebar-bottom"><span className="bm-avatar">A</span><span><b>Workspace Owner</b><small>SMB Administrator</small></span></div></aside>
+  <aside className="bm-sidebar"><Link className="bm-brand" href="/"> <span className="bm-logo">SM</span><span><b>SmartManage</b><small>SMB WORKSPACE</small></span></Link><div className="bm-label">WORKSPACE</div>{(["Overview","Projects","Team","Tasks","Expenses","Reports"] as Tab[]).map((x,i)=><button key={x} className={tab===x?"bm-nav active":"bm-nav"} onClick={()=>setTab(x)}><span>{["▦","▣","♙","☷","↗","▤"][i]}</span>{x}</button>)}<div className="bm-sidebar-bottom"><span className="bm-avatar">A</span><span><b>Workspace Owner</b><small>SMB Administrator</small></span></div></aside>
   <section className="bm-main"><header className="bm-top"><div><span className="bm-overline">SMART MANAGEMENT PLATFORM / BUDGET MAKER</span><h1>{tab==="Overview"?"Budget overview":tab==="Reports"?"Financial reports":tab+" management"}</h1></div><div className="bm-actions"><button className="bm-btn ghost" onClick={()=>window.print()}>Print</button><button className="bm-btn primary" onClick={()=>{setDraft(emptyProject());setShowProject(true)}}>＋ New project</button></div></header>
   <div className="bm-projectbar"><div><small>ACTIVE PROJECT</small><select value={active?.id??""} onChange={e=>setActiveId(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div><span className={"bm-status "+(active?.status==="Active"?"green":"")}>{active?.status??"No project"}</span><span className="bm-project-client">{active?.client}</span></div>
   {!active?<div className="bm-panel">Create your first project to start planning a budget.</div>:<>

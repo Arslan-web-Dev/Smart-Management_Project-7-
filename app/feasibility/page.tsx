@@ -10,7 +10,9 @@ const groups:{title:string;fields:{label:string;key:NumericKey}[]}[]=[
 ];
 export default function Home(){
  const [form,setForm]=useState<BusinessInput>(initial),[result,setResult]=useState<AssessmentResult|null>(null),[history,setHistory]=useState<AssessmentResult[]>([]),[ai,setAi]=useState<string[]>([]),[aiBusy,setAiBusy]=useState(false);
- // Hydrate the browser-only history store after mount.\n // eslint-disable-next-line react-hooks/set-state-in-effect\n useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("bizplan-history")||"[]"))}catch{setHistory([])}},[]);
+ // Hydrate the browser-only history store after mount.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
+ useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("bizplan-history")||"[]"))}catch{setHistory([])}},[]);
  function update<K extends keyof BusinessInput>(key:K,value:BusinessInput[K]){setForm(p=>({...p,[key]:value}));}
  function analyze(e:React.FormEvent){e.preventDefault();const r=calculateAssessment(form);setResult(r);setAi([]);const next=[r,...history.filter(x=>x.id!==r.id)].slice(0,12);setHistory(next);localStorage.setItem("bizplan-history",JSON.stringify(next));}
  function openHistory(item:AssessmentResult){setResult(item);setForm(item.input);setAi([]);window.scrollTo({top:0,behavior:"smooth"});}
