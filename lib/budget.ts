@@ -1,23 +1,193 @@
-export type TeamMember = { id: string; name: string; role: string; monthlyRate: number; allocationPercent: number };
-export type BudgetTask = { id: string; title: string; assigneeId: string; status: "Todo" | "In progress" | "Done"; estimatedHours: number; hourlyRate: number; dueDate: string };
-export type BudgetExpense = { id: string; title: string; category: string; amount: number; date: string; recurring: boolean };
-export type BudgetProject = { id: string; name: string; client: string; status: "Planning" | "Active" | "On hold" | "Completed"; budget: number; startDate: string; endDate: string; members: TeamMember[]; tasks: BudgetTask[]; expenses: BudgetExpense[] };
-export type BudgetSummary = { allocated: number; actual: number; remaining: number; utilization: number; teamCost: number; taskEstimate: number; expenseTotal: number; forecast: number };
-export const currency = (amount: number) => new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(Number.isFinite(amount) ? amount : 0);
-export function summarizeBudget(project: BudgetProject): BudgetSummary {
-  const teamCost = project.members.reduce((sum, member) => sum + member.monthlyRate * (member.allocationPercent / 100), 0);
-  const taskEstimate = project.tasks.reduce((sum, task) => sum + task.estimatedHours * task.hourlyRate, 0);
-  const expenseTotal = project.expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const actual = expenseTotal;
-  const allocated = project.budget;
-  const remaining = allocated - actual;
-  return { allocated, actual, remaining, utilization: allocated > 0 ? Math.min(100, actual / allocated * 100) : 0, teamCost, taskEstimate, expenseTotal, forecast: actual + teamCost };
-}
-export function makeId() { return globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
-export const demoProjects: BudgetProject[] = [
- { id:"p-001", name:"SMB E-commerce Launch", client:"Northstar Retail", status:"Active", budget:1250000, startDate:"2026-11-01", endDate:"2027-02-28",
-   members:[{id:"m1",name:"Ayesha Khan",role:"Project Manager",monthlyRate:120000,allocationPercent:40},{id:"m2",name:"Ali Raza",role:"Full-stack Developer",monthlyRate:150000,allocationPercent:100},{id:"m3",name:"Sara Ahmed",role:"UI/UX Designer",monthlyRate:95000,allocationPercent:60},{id:"m4",name:"Usman Tariq",role:"QA Engineer",monthlyRate:85000,allocationPercent:50}],
-   tasks:[{id:"t1",title:"Requirements & scope",assigneeId:"m1",status:"Done",estimatedHours:24,hourlyRate:1500,dueDate:"2026-11-12"},{id:"t2",title:"Storefront UI",assigneeId:"m3",status:"In progress",estimatedHours:48,hourlyRate:1200,dueDate:"2026-12-12"},{id:"t3",title:"Checkout and order API",assigneeId:"m2",status:"Todo",estimatedHours:64,hourlyRate:1800,dueDate:"2026-12-20"}],
-   expenses:[{id:"e1",title:"Cloud hosting",category:"Software & Cloud",amount:28000,date:"2026-11-05",recurring:true},{id:"e2",title:"Design software",category:"Software & Cloud",amount:12000,date:"2026-11-08",recurring:true},{id:"e3",title:"Domain and SSL",category:"Infrastructure",amount:9500,date:"2026-11-10",recurring:false},{id:"e4",title:"Team equipment",category:"Equipment",amount:68000,date:"2026-11-14",recurring:false}] },
- { id:"p-002", name:"Retail POS Upgrade", client:"City Mart", status:"Planning", budget:680000, startDate:"2026-12-10", endDate:"2027-03-15", members:[], tasks:[], expenses:[] }
+export type ProjectStatus = "planning" | "active" | "on_hold" | "completed";
+export type TaskStatus = "todo" | "in_progress" | "done" | "blocked";
+
+export type TeamMember = {
+  id: string;
+  projectId: string;
+  fullName: string;
+  roleTitle: string;
+  monthlyRate: number;
+  allocationPercent: number;
+  createdAt: string;
+};
+
+export type BudgetTask = {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string;
+  assigneeId: string | null;
+  status: TaskStatus;
+  estimatedHours: number;
+  hourlyRate: number;
+  dueDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BudgetExpense = {
+  id: string;
+  projectId: string;
+  title: string;
+  category: string;
+  amount: number;
+  expenseDate: string;
+  isRecurring: boolean;
+  notes: string;
+  createdAt: string;
+};
+
+export type BudgetProject = {
+  id: string;
+  name: string;
+  clientName: string;
+  status: ProjectStatus;
+  approvedBudget: number;
+  startDate: string | null;
+  endDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+  members: TeamMember[];
+  tasks: BudgetTask[];
+  expenses: BudgetExpense[];
+};
+
+export type BudgetSummary = {
+  allocated: number;
+  actual: number;
+  remaining: number;
+  utilization: number;
+  teamMonthlyCost: number;
+  taskEstimate: number;
+  expenseTotal: number;
+  forecast: number;
+  totalTasks: number;
+  completedTasks: number;
+  progress: number;
+};
+
+export const PROJECT_STATUSES: ProjectStatus[] = [
+  "planning",
+  "active",
+  "on_hold",
+  "completed",
 ];
+
+export const TASK_STATUSES: TaskStatus[] = [
+  "todo",
+  "in_progress",
+  "done",
+  "blocked",
+];
+
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  planning: "Planning",
+  active: "Active",
+  on_hold: "On hold",
+  completed: "Completed",
+};
+
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  todo: "To do",
+  in_progress: "In progress",
+  done: "Done",
+  blocked: "Blocked",
+};
+
+export const EXPENSE_CATEGORIES = [
+  "People",
+  "Equipment",
+  "Software & Cloud",
+  "Infrastructure",
+  "Marketing",
+  "Travel",
+  "Operations",
+  "Other",
+] as const;
+
+export function safeNumber(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+export function summarizeBudget(project: BudgetProject): BudgetSummary {
+  const allocated = safeNumber(project.approvedBudget);
+  const expenseTotal = project.expenses.reduce(
+    (sum, expense) => sum + safeNumber(expense.amount),
+    0,
+  );
+  const teamMonthlyCost = project.members.reduce(
+    (sum, member) =>
+      sum +
+      safeNumber(member.monthlyRate) * (safeNumber(member.allocationPercent) / 100),
+    0,
+  );
+  const taskEstimate = project.tasks.reduce(
+    (sum, task) => sum + safeNumber(task.estimatedHours) * safeNumber(task.hourlyRate),
+    0,
+  );
+  const totalTasks = project.tasks.length;
+  const completedTasks = project.tasks.filter((task) => task.status === "done").length;
+  const actual = expenseTotal;
+  return {
+    allocated,
+    actual,
+    remaining: allocated - actual,
+    utilization: allocated > 0 ? (actual / allocated) * 100 : 0,
+    teamMonthlyCost,
+    taskEstimate,
+    expenseTotal,
+    forecast: actual + teamMonthlyCost,
+    totalTasks,
+    completedTasks,
+    progress: totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0,
+  };
+}
+
+export function budgetUtilization(expenses: number, budget: number): number {
+  const safeBudget = safeNumber(budget);
+  if (safeBudget === 0) return 0;
+  return (safeNumber(expenses) / safeBudget) * 100;
+}
+
+export function projectProgress(completedTasks: number, totalTasks: number): number {
+  if (totalTasks <= 0) return 0;
+  return (Math.max(0, completedTasks) / totalTasks) * 100;
+}
+
+export function portfolioTotals(projects: BudgetProject[]) {
+  return projects.reduce(
+    (totals, project) => {
+      const summary = summarizeBudget(project);
+      totals.allocated += summary.allocated;
+      totals.actual += summary.actual;
+      totals.remaining += summary.remaining;
+      totals.teamMembers += project.members.length;
+      totals.totalTasks += summary.totalTasks;
+      totals.completedTasks += summary.completedTasks;
+      return totals;
+    },
+    {
+      allocated: 0,
+      actual: 0,
+      remaining: 0,
+      teamMembers: 0,
+      totalTasks: 0,
+      completedTasks: 0,
+    },
+  );
+}
+
+export const currency = (amount: number) =>
+  new Intl.NumberFormat("en-PK", {
+    style: "currency",
+    currency: "PKR",
+    maximumFractionDigits: 0,
+  }).format(Number.isFinite(amount) ? amount : 0);
+
+export const compactCurrency = (amount: number) =>
+  new Intl.NumberFormat("en-PK", {
+    style: "currency",
+    currency: "PKR",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(Number.isFinite(amount) ? amount : 0);

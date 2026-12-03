@@ -12,6 +12,7 @@ export type AssessmentResult = {
 };
 const n=(v:number)=>Number.isFinite(v)?Math.max(0,v):0;
 const clamp=(v:number)=>Math.min(100,Math.max(0,v));
+export const newId=()=>globalThis.crypto?.randomUUID?.()??`as-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export function calculateAssessment(input:BusinessInput):AssessmentResult {
   const startupCost=n(input.shopDeposit)+n(input.renovation)+n(input.equipment)+n(input.initialStock)+n(input.registration);
   const monthlyExpenses=n(input.rent)+n(input.salaries)+n(input.utilities)+n(input.inventory)+n(input.marketing)+n(input.otherExpenses);
@@ -35,5 +36,5 @@ export function calculateAssessment(input:BusinessInput):AssessmentResult {
   if(n(input.risk)>=60) recommendations.push("Your risk assumption is high. Prepare a mitigation plan and a cash reserve before launch.");
   recommendations.push("Keep at least two to three months of essential operating expenses as a contingency reserve.");
   recommendations.push("Update this assessment monthly using actual sales, rent, inventory and customer-demand data.");
-  return {id:crypto.randomUUID(),createdAt:new Date().toISOString(),input,startupCost,monthlyExpenses,monthlyProfit,annualProfit,profitMargin,roi,paybackMonths,feasibilityScore,classification,factorScores:factors,recommendations,assumptions:["Demand, competition and risk are manually entered planning assumptions.","Financial estimates depend on the accuracy of the information supplied.","The weighted feasibility score is not a probability or a validated ML prediction.","No live market, rental or competitor data feed is connected."]};
+  return {id:newId(),createdAt:new Date().toISOString(),input,startupCost,monthlyExpenses,monthlyProfit,annualProfit,profitMargin,roi,paybackMonths,feasibilityScore,classification,factorScores:factors,recommendations,assumptions:["Demand, competition and risk are manually entered planning assumptions.","Financial estimates depend on the accuracy of the information supplied.","The weighted feasibility score is not a probability or a validated ML prediction.","No live market, rental or competitor data feed is connected."]};
 }

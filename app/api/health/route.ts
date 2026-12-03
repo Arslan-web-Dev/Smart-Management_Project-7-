@@ -1,2 +1,15 @@
-import {NextResponse} from "next/server";
-export async function GET(){return NextResponse.json({status:"ok",application:"BizPlan AI",ai:process.env.GEMINI_API_KEY?"gemini-configured":"rule-based-fallback",persistence:process.env.SUPABASE_URL&&process.env.SUPABASE_SERVICE_ROLE_KEY?"supabase-configured":"browser-local-demo"});}
+import { NextResponse } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return NextResponse.json({
+    status: "ok",
+    application: "SmartManage",
+    timestamp: new Date().toISOString(),
+    supabase: isSupabaseConfigured() ? "configured" : "not_configured",
+    ai: process.env.GEMINI_API_KEY ? "gemini_configured" : "rule_based_fallback",
+    persistence: "supabase_authenticated_rls",
+  });
+}
